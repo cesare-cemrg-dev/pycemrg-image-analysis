@@ -331,10 +331,13 @@ def _get_swap_sequence(
     """
     swap_ops = []
     temp_map = {}
-    temp_label_counter = max(labels_in_image) + 1 if labels_in_image else 1000
     
     old_labels = set(label_mapping.keys())
     new_labels = set(label_mapping.values())
+    # Temporaries must be above every label in the image AND in the mapping:
+    # a mapping source absent from the image (e.g. no aorta) would otherwise
+    # be reused as a temporary and its later move would catch the wrong voxels.
+    temp_label_counter = max(labels_in_image | old_labels | new_labels, default=999) + 1
     
     # Phase 1: Identify conflicts
     # A conflict exists when a destination label is also a source
